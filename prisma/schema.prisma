@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+}
+
+enum RequestStatus {
+  NEW
+  READ
+  REPLIED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String?
+  role         Role     @default(ADMIN)
+  createdAt    DateTime @default(now())
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  category    String
+  year        Int
+  description String
+  tags        String[]
+  imageUrl    String?
+  published   Boolean  @default(false)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Service {
+  id          String  @id @default(cuid())
+  title       String
+  description String
+  order       Int     @default(0)
+  published   Boolean @default(true)
+}
+
+model Stat {
+  id     String  @id @default(cuid())
+  value  Int
+  suffix String?
+  label  String
+  order  Int     @default(0)
+}
+
+model Partner {
+  id    String @id @default(cuid())
+  name  String
+  order Int    @default(0)
+}
+
+model HeroSlide {
+  id       String  @id @default(cuid())
+  caption  String
+  title    String
+  imageUrl String?
+  order    Int     @default(0)
+  active   Boolean @default(true)
+}
+
+model SiteSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model ContactRequest {
+  id        String        @id @default(cuid())
+  name      String
+  email     String
+  message   String
+  status    RequestStatus @default(NEW)
+  createdAt DateTime      @default(now())
+}
