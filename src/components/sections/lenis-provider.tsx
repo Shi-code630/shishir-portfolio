@@ -20,6 +20,22 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
     });
     let frame = 0;
 
+    function syncScrollLock() {
+      if (document.body.style.overflow === "hidden") {
+        lenis.stop();
+      } else {
+        lenis.start();
+      }
+    }
+
+    syncScrollLock();
+
+    const bodyObserver = new MutationObserver(syncScrollLock);
+    bodyObserver.observe(document.body, {
+      attributes: true,
+      attributeFilter: ["style"],
+    });
+
     function raf(time: number) {
       lenis.raf(time);
       frame = requestAnimationFrame(raf);
@@ -29,6 +45,7 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
 
     return () => {
       cancelAnimationFrame(frame);
+      bodyObserver.disconnect();
       lenis.destroy();
     };
   }, []);

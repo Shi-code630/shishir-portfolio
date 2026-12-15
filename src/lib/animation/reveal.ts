@@ -1,6 +1,6 @@
 export function createRevealObserver(
   callback: (element: Element) => void,
-  threshold = 0.08,
+  threshold = 0.02,
 ) {
   if (
     typeof window === "undefined" ||
@@ -19,6 +19,6 @@ export function createRevealObserver(
         }
       });
     },
-    { threshold, rootMargin: "0px 0px -40px 0px" },
+    { threshold, rootMargin: "0px 0px -16px 0px" },
   );
 }

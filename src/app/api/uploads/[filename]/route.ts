@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
 
+export const runtime = "nodejs";
+
 const FILENAME_PATTERN = /^[a-f0-9-]+\.(jpg|png|webp)$/;
 
 const CONTENT_TYPES: Record<string, string> = {
@@ -35,6 +37,7 @@ export async function GET(
       status: 200,
       headers: {
         "Content-Type": contentType,
+        "Content-Length": String(data.byteLength),
         "X-Content-Type-Options": "nosniff",
         "Cache-Control": "public, max-age=31536000, immutable",
       },

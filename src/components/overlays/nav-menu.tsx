@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { sanitizeMailto, sanitizeTel } from "@/lib/security";
 
 type NavMenuProps = {
@@ -66,6 +66,7 @@ export function NavMenu({
       ref={containerRef}
       className={`nav-menu ${open ? "nav-menu-open" : ""}`}
       aria-hidden={!open}
+      data-lenis-prevent
     >
       <button
         ref={closeButtonRef}
@@ -82,14 +83,22 @@ export function NavMenu({
             key={link.href}
             href={link.href}
             onClick={onClose}
-            style={{ transitionDelay: open ? `${index * 65 + 120}ms` : "0ms" }}
+            style={
+              {
+                "--stagger-delay": `${index * 65 + 120}ms`,
+              } as CSSProperties
+            }
           >
             {link.label}
           </a>
         ))}
         <button
           type="button"
-          style={{ transitionDelay: open ? `${links.length * 65 + 120}ms` : "0ms" }}
+          style={
+            {
+              "--stagger-delay": `${links.length * 65 + 120}ms`,
+            } as CSSProperties
+          }
           onClick={() => {
             onClose();
             onRequest();

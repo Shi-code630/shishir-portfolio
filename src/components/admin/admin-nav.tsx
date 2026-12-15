@@ -10,6 +10,7 @@ const links = [
   { href: "/admin/partners", label: "Partners" },
   { href: "/admin/settings", label: "Settings" },
   { href: "/admin/inbox", label: "Inbox" },
+  { href: "/admin/cv", label: "CV" },
 ] as const;
 
 export function AdminNav() {

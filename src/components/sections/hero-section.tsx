@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { HeroSlide } from "@prisma/client";
 import { Button } from "@/components/ui/button";
+import { DownloadCv } from "@/components/DownloadCv";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { useClock } from "@/lib/hooks/use-clock";
 import { useLiquidReveal } from "@/lib/hooks/use-liquid-reveal";
@@ -26,18 +27,37 @@ export function HeroSection({
   const now = useClock();
   const revealRef = useLiquidReveal<HTMLDivElement>(loaderDone);
   const visualRef = useRef<HTMLDivElement>(null);
+  const remainingMsRef = useRef(6500);
+  const startedAtRef = useRef(0);
+  const prevIndexRef = useRef(index);
 
   useEffect(() => {
-    if (slides.length < 2 || paused) {
+    if (prevIndexRef.current !== index) {
+      prevIndexRef.current = index;
+      remainingMsRef.current = 6500;
+      startedAtRef.current = 0;
+    }
+
+    if (!loaderDone || slides.length < 2 || paused) {
       return;
     }
 
-    const timer = window.setInterval(
-      () => setIndex((current) => (current + 1) % slides.length),
-      6500,
-    );
-    return () => window.clearInterval(timer);
-  }, [paused, slides.length]);
+    startedAtRef.current = performance.now();
+    const timer = window.setTimeout(() => {
+      remainingMsRef.current = 6500;
+      startedAtRef.current = 0;
+      setIndex((current) => (current + 1) % slides.length);
+    }, Math.max(0, remainingMsRef.current));
+
+    return () => {
+      window.clearTimeout(timer);
+      if (startedAtRef.current > 0) {
+        const elapsed = performance.now() - startedAtRef.current;
+        remainingMsRef.current = Math.max(0, remainingMsRef.current - elapsed);
+        startedAtRef.current = 0;
+      }
+    };
+  }, [index, loaderDone, paused, slides.length]);
 
   useEffect(() => {
     if (index >= slides.length && slides.length > 0) {
@@ -93,6 +113,7 @@ export function HeroSection({
             <Button type="button" onClick={onRequest}>
               {settings.heroCta || "Start a project"}
             </Button>
+            <DownloadCv />
             <a href="#work">{settings.heroSecondaryCta || "Explore work"}</a>
           </div>
         </div>
@@ -126,7 +147,10 @@ export function HeroSection({
         className="hero-liquid"
         data-revealed={loaderDone ? "true" : "false"}
       >
-        <div key={slide.id} className="hero-copy hero-copy-animate">
+        <div
+          key={slide.id}
+          className={`hero-copy ${loaderDone ? "hero-copy-animate" : ""}`}
+        >
           <Eyebrow>{eyebrow}</Eyebrow>
           <h1>{headline}</h1>
           <p>{settings.heroDescription || slide.caption}</p>
@@ -134,6 +158,7 @@ export function HeroSection({
             <Button type="button" onClick={onRequest}>
               {settings.heroCta || "Start a project"}
             </Button>
+            <DownloadCv />
             <a href="#work">{settings.heroSecondaryCta || "Explore work"}</a>
           </div>
         </div>
@@ -143,7 +168,10 @@ export function HeroSection({
           onPointerMove={handlePointerMove}
           onPointerLeave={handlePointerLeave}
         >
-          <div key={slide.id} className="hero-visual-media">
+          <div
+            key={slide.id}
+            className={`hero-visual-media ${loaderDone ? "hero-visual-media-animate" : ""}`}
+          >
             {slide.imageUrl ? (
               <Image
                 src={slide.imageUrl}
@@ -169,8 +197,12 @@ export function HeroSection({
               key={item.id}
               aria-label={`Show slide ${itemIndex + 1}: ${item.title}`}
               aria-current={itemIndex === index}
-              data-paused={paused ? "true" : "false"}
-              onClick={() => setIndex(itemIndex)}
+              data-paused={!loaderDone || paused ? "true" : "false"}
+              onClick={() => {
+                remainingMsRef.current = 6500;
+                startedAtRef.current = 0;
+                setIndex(itemIndex);
+              }}
             >
               <span />
             </button>

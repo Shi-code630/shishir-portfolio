@@ -60,6 +60,7 @@ export function useCountUp<T extends HTMLElement>(
     const startedAt = performance.now();
     let state = { position: 0, velocity: 0 };
     let last = startedAt;
+    let lastRendered = 0;
 
     function tick(now: number) {
       const elapsed = now - startedAt;
@@ -67,14 +68,24 @@ export function useCountUp<T extends HTMLElement>(
       last = now;
       state = springStep(state, target, delta, 140, 20);
 
-      const clamped = Math.max(0, Math.min(target, Math.round(state.position)));
-      setValue(clamped);
+      const settled =
+        Math.abs(target - state.position) < 0.05 &&
+        Math.abs(state.velocity) < 0.05;
 
-      if (elapsed < duration) {
-        frameId = requestAnimationFrame(tick);
-      } else {
-        setValue(target);
+      if (settled || elapsed >= duration) {
+        if (lastRendered !== target) {
+          setValue(target);
+        }
+        return;
       }
+
+      const clamped = Math.max(0, Math.min(target, Math.round(state.position)));
+      if (clamped !== lastRendered) {
+        lastRendered = clamped;
+        setValue(clamped);
+      }
+
+      frameId = requestAnimationFrame(tick);
     }
 
     frameId = requestAnimationFrame(tick);

@@ -7,17 +7,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum Role {
-  ADMIN
-  EDITOR
-}
-
-enum RequestStatus {
-  NEW
-  READ
-  REPLIED
-}
-
 model User {
   id           String   @id @default(cuid())
   email        String   @unique
@@ -35,11 +24,11 @@ model Project {
   year        Int
   description String
   tags        String[]
-  imageUrl    String?
   published   Boolean  @default(false)
   order       Int      @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  imageUrl    String?
 }
 
 model Service {
@@ -68,9 +57,9 @@ model HeroSlide {
   id       String  @id @default(cuid())
   caption  String
   title    String
-  imageUrl String?
   order    Int     @default(0)
   active   Boolean @default(true)
+  imageUrl String?
 }
 
 model SiteSetting {
@@ -86,4 +75,27 @@ model ContactRequest {
   message   String
   status    RequestStatus @default(NEW)
   createdAt DateTime      @default(now())
+}
+
+model Cv {
+  id        String   @id @default(cuid())
+  fileName  String
+  mimeType  String
+  size      Int
+  data      Bytes
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([isActive, createdAt(sort: Desc)])
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+}
+
+enum RequestStatus {
+  NEW
+  READ
+  REPLIED
 }

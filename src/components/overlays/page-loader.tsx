@@ -16,18 +16,20 @@ export function PageLoader({ brandName, onComplete }: PageLoaderProps) {
     ).matches;
 
     if (reducedMotion) {
-      setPhase("done");
-      onComplete();
-      return;
+      const frame = requestAnimationFrame(() => {
+        setPhase("done");
+        onComplete();
+      });
+      return () => cancelAnimationFrame(frame);
     }
 
     const exitTimer = window.setTimeout(() => {
       setPhase("exiting");
+      onComplete();
     }, 650);
 
     const doneTimer = window.setTimeout(() => {
       setPhase("done");
-      onComplete();
     }, 1300);
 
     return () => {

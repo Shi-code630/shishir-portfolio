@@ -131,3 +131,23 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
   },
 });
+
+/**
+ * Admin session check for API routes (returns true/false).
+ * Currently verifies the NextAuth ADMIN session; replace with custom auth if needed.
+ */
+export async function requireAdmin(): Promise<boolean> {
+  const session = await auth();
+  const userId = session?.user?.id;
+
+  if (!userId || session.user.role !== "ADMIN") {
+    return false;
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true },
+  });
+
+  return user?.role === "ADMIN";
+}

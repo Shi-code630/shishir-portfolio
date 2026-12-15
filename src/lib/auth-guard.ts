@@ -45,3 +45,11 @@ export async function requireAdminAction() {
 
   return user;
 }
+
+/**
+ * Checks whether the current request belongs to an authenticated admin.
+ * Replace `resolveVerifiedAdmin()` here if you swap out NextAuth for custom auth.
+ */
+export async function requireAdminApi() {
+  return resolveVerifiedAdmin();
+}
