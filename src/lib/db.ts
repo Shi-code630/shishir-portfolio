@@ -34,7 +34,7 @@ function buildRuntimeDatabaseUrl(): string | undefined {
 
 const datasourceUrl = buildRuntimeDatabaseUrl();
 
-export const prisma =
+const basePrisma =
   globalForPrisma.prisma ??
   new PrismaClient({
     ...(datasourceUrl ? { datasourceUrl } : {}),
@@ -42,5 +42,48 @@ export const prisma =
   });
 
 if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma;
+  globalForPrisma.prisma = basePrisma;
 }
+
+const READ_OPERATIONS = new Set([
+  "findUnique",
+  "findUniqueOrThrow",
+  "findFirst",
+  "findFirstOrThrow",
+  "findMany",
+  "count",
+  "aggregate",
+  "groupBy",
+]);
+
+function isClosedConnectionError(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    /PostgreSQL connection.*kind:\s*Closed|connection.*closed/i.test(
+      error.message,
+    )
+  );
+}
+
+export const prisma = basePrisma.$extends({
+  query: {
+    $allModels: {
+      async $allOperations({ operation, args, query }) {
+        if (!READ_OPERATIONS.has(operation)) {
+          return query(args);
+        }
+
+        try {
+          return await query(args);
+        } catch (error) {
+          if (!isClosedConnectionError(error)) {
+            throw error;
+          }
+
+          await new Promise((resolve) => setTimeout(resolve, 100));
+          return query(args);
+        }
+      },
+    },
+  },
+});

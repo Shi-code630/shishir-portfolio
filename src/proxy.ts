@@ -7,10 +7,6 @@ export const proxy = auth((request) => {
   const isLoginRoute = pathname === "/admin/login";
   const isAuthenticatedAdmin = request.auth?.user?.role === "ADMIN";
 
-  if (isLoginRoute && isAuthenticatedAdmin) {
-    return NextResponse.redirect(new URL("/admin", request.url));
-  }
-
   if (isAdminRoute && !isLoginRoute && !isAuthenticatedAdmin) {
     const loginUrl = new URL("/admin/login", request.url);
     const relativeCallback = `${pathname}${request.nextUrl.search}`;

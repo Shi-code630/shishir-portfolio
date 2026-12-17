@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
-async function resolveVerifiedAdmin() {
+export async function getVerifiedAdmin() {
   const session = await auth();
   const userId = session?.user?.id;
 
@@ -27,7 +27,7 @@ async function resolveVerifiedAdmin() {
 }
 
 export async function requireAdmin() {
-  const user = await resolveVerifiedAdmin();
+  const user = await getVerifiedAdmin();
 
   if (!user) {
     redirect("/admin/login");
@@ -37,7 +37,7 @@ export async function requireAdmin() {
 }
 
 export async function requireAdminAction() {
-  const user = await resolveVerifiedAdmin();
+  const user = await getVerifiedAdmin();
 
   if (!user) {
     throw new Error("Unauthorized");
@@ -48,8 +48,8 @@ export async function requireAdminAction() {
 
 /**
  * Checks whether the current request belongs to an authenticated admin.
- * Replace `resolveVerifiedAdmin()` here if you swap out NextAuth for custom auth.
+ * Replace `getVerifiedAdmin()` here if you swap out NextAuth for custom auth.
  */
 export async function requireAdminApi() {
-  return resolveVerifiedAdmin();
+  return getVerifiedAdmin();
 }
