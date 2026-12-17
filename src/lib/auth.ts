@@ -40,6 +40,7 @@ const DUMMY_PASSWORD_HASH =
 export const { handlers, auth, signIn, signOut } = NextAuth({
   secret: process.env.AUTH_SECRET,
   trustHost: true,
+  useSecureCookies: process.env.NODE_ENV === "production",
   session: {
     strategy: "jwt",
     maxAge: 8 * 60 * 60,

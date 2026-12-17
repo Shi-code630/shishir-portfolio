@@ -1,15 +1,24 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/features/auth/login-form";
+import { auth } from "@/lib/auth";
 import { getVerifiedAdmin } from "@/lib/auth-guard";
 
 export const dynamic = "force-dynamic";
 
 export default async function LoginPage() {
-  const admin = await getVerifiedAdmin();
+  const session = await auth();
 
-  if (admin) {
-    redirect("/admin");
+  if (session?.user?.id) {
+    if (session.user.role === "ADMIN") {
+      const admin = await getVerifiedAdmin();
+
+      if (admin) {
+        redirect("/admin");
+      }
+    } else {
+      redirect("/");
+    }
   }
 
   return (

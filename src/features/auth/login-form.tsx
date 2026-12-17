@@ -1,18 +1,14 @@
 "use client";
 
-import { signIn } from "next-auth/react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
-import { safeAdminRedirect } from "@/lib/security";
+import { loginAction } from "./actions";
 import { loginSchema } from "./schema";
 
 export function LoginForm() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-
-  const callbackUrl = safeAdminRedirect(searchParams.get("callbackUrl"));
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,20 +28,17 @@ export function LoginForm() {
     setPending(true);
 
     try {
-      const result = await signIn("credentials", {
-        email: parsed.data.email.trim(),
+      const result = await loginAction({
+        email: parsed.data.email,
         password: parsed.data.password,
-        redirect: false,
-        redirectTo: callbackUrl,
       });
 
-      if (!result || result.error) {
-        setError("Invalid email or password (or rate limit reached).");
+      if (result.error) {
+        setError(result.error);
         return;
       }
 
-      const target = safeAdminRedirect(result.url, callbackUrl);
-      router.replace(target);
+      router.replace("/admin");
       router.refresh();
     } catch {
       setError("Unable to sign in. Please try again.");
