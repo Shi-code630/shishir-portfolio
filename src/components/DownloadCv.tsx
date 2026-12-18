@@ -41,14 +41,14 @@ export function DownloadCv({ className = "" }: DownloadCvProps) {
       href="/api/cv"
       download={fileName}
       aria-label="Download CV"
-      className={`lumora-cv-btn group inline-flex items-center justify-center rounded-full border border-[#171717] bg-[#E5FF00] px-5 py-3 text-sm font-semibold tracking-tight text-[#171717] no-underline transition-all duration-300 motion-reduce:transition-none hover:bg-[#171717] hover:text-[#E5FF00] group-hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171717] ${className}`.trim()}
+      className={`lumora-cv-btn group inline-flex items-center justify-center rounded-full border border-[#171717] bg-[#171717] px-5 py-3 text-sm font-[650] tracking-tight text-[var(--paper)] no-underline transition-[background-color,color,transform] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none hover:bg-[#E5FF00] hover:text-[#171717] group-hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171717] ${className}`.trim()}
     >
       <span className="inline-flex items-center">
         <ArrowRight
           aria-hidden="true"
           className="mr-0 w-0 -translate-x-2 opacity-0 transition-all duration-300 ease-out motion-reduce:transition-none group-hover:mr-2 group-hover:w-4 group-hover:translate-x-0 group-hover:opacity-100"
         />
-        <span className="transition-transform duration-300 ease-out motion-reduce:transition-none group-hover:translate-x-1">
+        <span className="text-[var(--paper)] transition-[color,transform] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:text-[#171717] group-hover:translate-x-1">
           Download CV
         </span>
       </span>
