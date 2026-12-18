@@ -41,7 +41,7 @@ export function DownloadCv({ className = "" }: DownloadCvProps) {
       href="/api/cv"
       download={fileName}
       aria-label="Download CV"
-      className={`lumora-cv-btn group inline-flex items-center justify-center rounded-full border border-[#171717] bg-[#E5FF00] px-5 py-3 text-sm font-semibold tracking-tight text-[#171717] no-underline transition-transform duration-300 motion-reduce:transition-none group-hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171717] ${className}`.trim()}
+      className={`lumora-cv-btn group inline-flex items-center justify-center rounded-full border border-[#171717] bg-[#E5FF00] px-5 py-3 text-sm font-semibold tracking-tight text-[#171717] no-underline transition-all duration-300 motion-reduce:transition-none hover:bg-[#171717] hover:text-[#E5FF00] group-hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171717] ${className}`.trim()}
     >
       <span className="inline-flex items-center">
         <ArrowRight
